@@ -1,0 +1,41 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Datasets and heavy model artifacts (reproducible via Colab notebook)
+local_data/
+EuroSAT/
+checkpoints/
+embeddings/
+*.pt
+*.pth
+*_embeddings.npz
+stage*_test_outputs.npz
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

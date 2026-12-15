@@ -1,0 +1,537 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{xstring}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks,pdftitle={Relatório Técnico --- Tema 1: Embeddings, Transformers e Fine-Tuning na EuroSAT},pdfauthor={Grupo --- DCA3606 Inteligência Artificial}]{hyperref}
+
+% ---------- Títulos, parágrafos e legendas ----------
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.7em}
+\titlespacing*{\subsection}{0pt}{1.2em}{0.5em}
+\linespread{1.08}\selectfont
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf,format=hang,labelsep=period}
+\captionsetup[subfigure]{font=footnotesize,labelfont=bf}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\emergencystretch}{3em}
+
+% ---------- Cabeçalho e rodapé ----------
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Inteligência Artificial --- 3ª Unidade}
+\fancyhead[R]{\small UFRN --- 2026.2}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% ---------- Macros ----------
+% Código/identificadores: quebra de linha permitida após cada "_" (evita estouro de margem).
+\newcommand{\cdtmp}{}
+\DeclareRobustCommand{\cd}[1]{\texttt{\StrSubstitute{\detokenize{#1}}{\string_}{\string_\allowbreak}[\cdtmp]\StrSubstitute{\cdtmp}{=}{=\allowbreak}[\cdtmp]\StrSubstitute{\cdtmp}{(}{(\allowbreak}[\cdtmp]\cdtmp}}
+\newcommand{\placeholder}[1]{\textit{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Dados dos integrantes: preencher UMA vez aqui (capa e tabela de contribuições usam estas macros).
+\newcommand{\nomeA}{Eduardo Murilo Pinto Taborda}
+\newcommand{\nomeB}{Jorge Marinheiro da Silva Filho}
+\newcommand{\nomeC}{Jose Renato de Araujo Ribeiro}
+\newcommand{\nomeD}{Pedro Batista de Oliveira Silva}
+\newcommand{\matA}{20220057376}
+\newcommand{\matB}{20240026831}
+\newcommand{\matC}{20260073409}
+\newcommand{\matD}{20260073300}
+
+% ---------- Blocos de texto (sem caixas) ----------
+\newenvironment{bloco}[1]{\par\medskip\noindent\textbf{#1}\par\nopagebreak\vspace{0.15em}}{\par\medskip}
+\newenvironment{conceito}[1][Em foco]{\begin{bloco}{#1}}{\end{bloco}}
+\newenvironment{alerta}[1][Atenção metodológica]{\begin{bloco}{#1}}{\end{bloco}}
+\newenvironment{achado}[1][Síntese e recomendações]{\begin{bloco}{#1}}{\end{bloco}}
+\newenvironment{info}[1][Informações]{\begin{bloco}{#1}}{\end{bloco}}
+
+\begin{document}
+
+% ==================== CAPA ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.2cm}
+{\large Universidade Federal do Rio Grande do Norte (UFRN)}\\
+{\normalsize Centro de Tecnologia (CT) --- Departamento de Engenharia de Computação e Automação (DCA)}\\
+{\small Disciplina: Inteligência Artificial \quad|\quad Docente: Prof.\ Dr.\ Marcelo A. C. Fernandes}
+
+\vspace{2.2cm}
+
+{\LARGE\textbf{Relatório Técnico --- Tema 1}}\\[0.5em]
+{\Large Embeddings, Transformers e Fine-Tuning na Classificação de Imagens de Satélite EuroSAT}\\[0.5em]
+{\large Investigação Comparativa entre ViT-B/16 e ResNet-50, Sondas Lineares/Não Lineares, Reextração Latente e Explicabilidade Local via LIME}
+
+\vspace{1.6cm}
+
+{\normalsize Projeto da Terceira Unidade --- Implementação computacional, investigação experimental e análise crítica}
+
+\vspace{1.8cm}
+
+\begin{flushleft}
+\textbf{Integrantes do Grupo}\\[0.4em]
+\begin{tabular}{@{}ll@{}}
+1. \nomeA & Matrícula: \matA \\
+2. \nomeB & Matrícula: \matB \\
+3. \nomeC & Matrícula: \matC \\
+4. \nomeD & Matrícula: \matD \\
+\end{tabular}
+\end{flushleft}
+
+\vspace{1.0cm}
+
+\begin{info}[Links Obrigatórios de Submissão (SIGAA)]
+\textbf{Repositório de Código / Notebook Colab:} \placeholder{[PREENCHER LINK DO GITHUB / GOOGLE COLAB]}\\[0.3em]
+\textbf{Apresentação em Vídeo (4 a 5 min --- acesso público/não listado):} \placeholder{[PREENCHER LINK DO YOUTUBE NÃO LISTADO / GOOGLE DRIVE]}
+\end{info}
+
+\vfill
+{\normalsize Natal / RN --- Dezembro de 2026}
+\end{titlepage}
+
+% ==================== RESUMO ====================
+\section*{Resumo}
+\addcontentsline{toc}{section}{Resumo}
+A classificação de uso e cobertura do solo (\textit{Land Use and Land Cover} --- LULC) a partir de imagens orbitais enfrenta uma mudança de domínio em relação a bases fotográficas como o ImageNet. Este trabalho compara representações vetoriais (\textit{embeddings}) de duas arquiteturas pré-treinadas com vieses indutivos distintos --- o Vision Transformer \cd{ViT-B/16} (768 dimensões, autoatenção global) e a \cd{ResNet-50} (2048 dimensões, convoluções locais hierárquicas) --- na base \textbf{EuroSAT RGB} (27.000 imagens Sentinel-2 de $64\times 64$ pixels, 10 classes), com partição estratificada 70/15/15 (\cd{SEED=42}) em GPU NVIDIA Tesla T4.
+
+Na Etapa 1 (\textit{backbones} congelados), o \cd{ViT-B/16} com Regressão Logística atingiu \textbf{96,89\%} de acurácia (F1-Macro 0,9675), acima da \cd{ResNet-50} (96,54\%; 0,9640) com um vetor $2{,}67\times$ menor; o MLP não superou a sonda linear. Na Etapa 2, o \textit{fine-tuning} parcial dos blocos finais (\cd{encoder.layers[-1]} + \cd{encoder.ln}, 8,27\% dos parâmetros, no ViT; \cd{layer4}, 63,69\%, na ResNet) levou ambos a \textbf{97,63\%} com a cabeça nativa. A reextração dos \textit{embeddings} adaptados com Regressão Logística produziu o melhor resultado global no \cd{ViT-B/16}: \textbf{97,68\%} de acurácia, F1-Macro \textbf{0,9759} e ROC-AUC OvR \textbf{0,9995}, com 94 erros em 4.050 amostras. Em relação às versões congeladas, isso equivale a uma redução relativa de erros de 25,4\% (ViT) e 31,4\% (ResNet). Como as diferenças entre as configurações adaptadas são de poucas amostras em um único \textit{split}, elas não configuram, por si só, superioridade estatística. A explicabilidade via \cd{LIME} indicou, nos exemplos inspecionados, regiões coerentes no acerto de \cd{Forest} e confiança de 99,9\%--100\% em dois erros (\cd{Industrial}$\rightarrow$\cd{Residential} e \cd{PermanentCrop}$\rightarrow$\cd{HerbaceousVegetation}).
+
+\textbf{Palavras-chave:} Embeddings; Vision Transformers; ResNet-50; Transferência de Aprendizagem; Fine-Tuning Parcial; Sensoriamento Remoto; EuroSAT; Explicabilidade (LIME).
+
+\newpage
+
+% ==================== SUMÁRIO, CONTRIBUIÇÕES E DECLARAÇÃO ====================
+\tableofcontents
+
+\vspace{1.2em}
+\section*{Contribuição dos Integrantes do Grupo}
+\addcontentsline{toc}{section}{Contribuição dos Integrantes do Grupo}
+\begin{tabularx}{\linewidth}{llY}
+\toprule
+\textbf{Integrante} & \textbf{Matrícula} & \textbf{Principais Contribuições Técnicas e Documentais} \\
+\midrule
+\nomeA & \matA & Preparação dos dados, \textit{split} estratificado, \textit{embeddings} e Etapa 1 \\
+\nomeB & \matB & \textit{Fine-tuning} parcial (Etapa 2), \textit{checkpoints} e reextração \\
+\nomeC & \matC & Consolidação de métricas, curvas ROC, LIME e matrizes de confusão \\
+\nomeD & \matD & Redação e revisão do relatório técnico, diagramas e vídeo \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.8em}
+\section*{Declaração de Uso de Inteligência Artificial Generativa}
+\addcontentsline{toc}{section}{Declaração de Uso de Inteligência Artificial Generativa}
+Em conformidade com as diretrizes da disciplina, declara-se que ferramentas de Inteligência Artificial Generativa foram utilizadas como apoio auxiliar na estruturação modular do notebook experimental em PyTorch/Google Colab, na revisão gramatical e na diagramação deste relatório técnico. Todo o código foi executado integralmente pelo grupo em ambiente Google Colab (GPU Tesla T4), e todas as métricas, tabelas, matrizes de confusão, curvas ROC e explicações LIME apresentadas foram verificadas diretamente nos arquivos de saída gerados pelos experimentos reais.
+
+
+\newpage
+
+% ==================== 1. INTRODUÇÃO ====================
+\section{Introdução e Objetivos}
+
+\subsection{Contextualização e Definição do Problema}
+O monitoramento sistemático da superfície terrestre por satélites de observação, como a constelação Sentinel-2 do programa europeu Copernicus, gera volumes massivos de imagens multiespectrais essenciais para gestão agrícola, planejamento urbano, detecção de desmatamento e mapeamento de recursos hídricos. Classificar recortes de imagens orbitais em categorias de uso e cobertura do solo exige modelos capazes de discriminar tanto padrões de textura fina (culturas agrícolas e vegetação herbácea) quanto relações espaciais globais (rodovias, rios e malhas urbanas).
+
+Treinar redes profundas do zero em bases geoespaciais de porte médio é custoso e propenso a sobreajuste. A transferência de aprendizagem (\textit{Transfer Learning}) a partir de modelos pré-treinados no ImageNet tornou-se o paradigma dominante~\cite{kornblith2019}, mas impõe um desafio de mudança de domínio (\textit{domain shift}): imagens naturais do ImageNet apresentam objetos centrados em perspectiva horizontal, enquanto imagens de satélite possuem visada nadir (de cima para baixo), ausência de orientação canônica e baixa resolução espacial nativa ($64\times 64$ pixels no EuroSAT).
+
+Este trabalho aborda a \textbf{classificação supervisionada multiclasse} em 10 categorias LULC da base pública EuroSAT RGB (27.000 imagens), investigando como arquiteturas pré-treinadas distintas codificam informação visual em seus espaços latentes e em que medida a adaptação parcial dos pesos melhora a separabilidade entre classes semanticamente próximas.
+
+\subsection{Objetivos e Questões de Pesquisa}
+O \textbf{objetivo geral} é investigar, comparar e justificar criticamente representações vetoriais (\textit{embeddings}) e estratégias de adaptação na classificação de imagens de sensoriamento remoto, atendendo aos requisitos experimentais do Tema 1. Os \textbf{objetivos específicos} são:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item Construir um protocolo experimental reprodutível sobre o EuroSAT RGB (\textit{split} estratificado 70/15/15, semente fixa 42 e índices persistidos).
+    \item Extrair e comparar duas representações contrastantes: baseada em Transformer (\cd{ViT-B/16}, 768 dimensões) e baseada em rede convolucional residual (\cd{ResNet-50}, 2048 dimensões).
+    \item Comparar dois modelos preditivos sobre os \textit{embeddings} congelados: uma sonda linear regularizada (Regressão Logística Multinomial) e um classificador não linear (MLP).
+    \item Investigar o \textit{Fine-Tuning Parcial} dos blocos semânticos finais de ambos os \textit{backbones}, avaliando a cabeça linear nativa e a reextração dos \textit{embeddings} adaptados com Regressão Logística, para isolar o ganho da representação frente ao do classificador.
+    \item Avaliar todas as configurações (acurácia, F1-Score Macro, ROC-AUC OvR, matrizes de confusão e tempos) e aplicar explicabilidade local via \cd{LIME} em acertos e erros de alta confiança.
+\end{enumerate}
+
+\begin{conceito}[Questões de Pesquisa (QPs) Norteadoras]
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{QP1 (Representação Congelada):} qual representação sem adaptação (\cd{ViT-B/16} 768-d vs.\ \cd{ResNet-50} 2048-d) oferece melhor transferência para imagens orbitais?
+    \item \textbf{QP2 (Sonda Linear vs.\ Não Linear):} um MLP supera a Regressão Logística sobre \textit{embeddings} congelados, ou o espaço latente já é essencialmente linearmente separável?
+    \item \textbf{QP3 (Mecanismo do Fine-Tuning):} qual o ganho e o custo computacional do \textit{fine-tuning} parcial, e o ganho decorre da reorganização do espaço de \textit{embeddings} ou apenas da cabeça de classificação?
+    \item \textbf{QP4 (Explicabilidade e Limitações):} quais regiões visuais sustentam as decisões do modelo adaptado segundo o LIME, e que fatores explicam as confusões residuais?
+\end{itemize}
+\end{conceito}
+
+% ==================== 2. FUNDAMENTAÇÃO TEÓRICA ====================
+\section{Fundamentação Teórica}
+
+\subsection{Transferência de Aprendizagem e Representações Vetoriais (Embeddings)}
+Seja $\mathcal{X}$ o espaço de imagens de entrada e $f_\theta: \mathcal{X} \to \mathbb{R}^d$ um codificador (\textit{encoder}) parametrizado por pesos $\theta$ previamente otimizados em uma tarefa fonte de larga escala (ImageNet-1K). A função $f_\theta$ mapeia cada imagem $x \in \mathcal{X}$ para um vetor denso $\mathbf{z} = f_\theta(x) \in \mathbb{R}^d$ denominado \textit{embedding}. Em espaços bem estruturados, imagens semanticamente similares agrupam-se em regiões próximas, permitindo que classificadores simples (sondas lineares) separem as categorias da tarefa-alvo por hiperplanos em $\mathbb{R}^d$.
+
+\subsection{Redes Neurais Convolucionais Residuais (ResNet-50)}
+As Redes Neurais Convolucionais (CNNs) incorporam um forte \textbf{viés indutivo espacial}, baseado em campos receptivos locais, compartilhamento de pesos e equivariância aproximada à translação~\cite{he2016}. Para mitigar a degradação do gradiente em redes profundas, a \cd{ResNet-50} organiza suas camadas em estágios residuais (\cd{layer1} a \cd{layer4}) compostos por blocos \textit{bottleneck} (convoluções $1\times 1 \to 3\times 3 \to 1\times 1$) com conexões de atalho (\textit{skip connections}):
+\begin{equation}
+\mathbf{y} = \mathcal{F}(\mathbf{x}, \{W_i\}) + \mathbf{x}
+\end{equation}
+onde $\mathbf{x}$ e $\mathbf{y}$ são os tensores de entrada e saída do bloco e $\mathcal{F}(\cdot)$ é o mapeamento residual aprendido. Ao final de \cd{layer4}, uma camada de \textit{Global Average Pooling} (\cd{avgpool}) agrega os mapas espaciais $7\times 7\times 2048$ em um vetor de $\mathbf{d = 2048}$ \textbf{dimensões}, que captura desde bordas e texturas locais até padrões semânticos compostos.
+
+\subsection{Vision Transformers (ViT-B/16)}
+Proposto por Dosovitskiy et al.~\cite{dosovitskiy2021}, o \textit{Vision Transformer} adapta a arquitetura Transformer~\cite{vaswani2017} à visão computacional sem convoluções. Uma imagem $224\times 224\times 3$ é particionada em $N = (224/16)^2 = 196$ \textit{patches} não sobrepostos de $16\times 16$ pixels, projetados linearmente para um espaço de dimensão $D = 768$. Concatena-se um token aprendível \cd{[CLS]} e somam-se \textit{embeddings} posicionais $\mathbf{E}_{\text{pos}} \in \mathbb{R}^{197\times 768}$ para preservar a geometria espacial. A sequência atravessa $L = 12$ blocos \textit{Encoder} idênticos, cada um com normalização de camada (\textit{LayerNorm}), atenção multi-cabeça (12 cabeças) e um bloco MLP com ativação GELU. A autoatenção escalada por produto interno é definida por:
+\begin{equation}
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V
+\end{equation}
+onde $Q$, $K$ e $V$ são projeções lineares de consultas, chaves e valores, de dimensão $d_k = 64$ por cabeça. Diferentemente da CNN, o ViT modela interações entre quaisquer dois \textit{patches} já na primeira camada, e produz ao final o estado do token \cd{[CLS]} com $\mathbf{d = 768}$ \textbf{dimensões} após a normalização final (\cd{encoder.ln}).
+
+\subsection{Estratégias de Adaptação: Feature Extraction, Fine-Tuning Parcial e LoRA}
+Na adaptação de modelos pré-treinados a um domínio específico, destacam-se três estratégias:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Feature Extraction (\textit{backbone} congelado):} todos os pesos $\theta$ permanecem fixos; apenas um classificador externo é treinado sobre \textit{embeddings} extraídos uma única vez. Tem custo mínimo e baixo risco de sobreajuste, mas limita-se à geometria induzida pelo pré-treino no ImageNet.
+    \item \textbf{Fine-Tuning Parcial (estratégia investigada):} mantêm-se congeladas as camadas iniciais e descongelam-se apenas os blocos semânticos finais (\cd{encoder.layers[-1]} + \cd{encoder.ln} no ViT-B/16; \cd{layer4} na ResNet-50) e a nova cabeça linear. Emprega-se \textit{taxa de aprendizado diferencial} (menor no \textit{backbone}, para evitar esquecimento catastrófico; maior na cabeça recém-inicializada) e escalonamento cossenoidal~\cite{loshchilov2017}.
+    \item \textbf{Adaptação de Baixo Posto (LoRA):} introduz matrizes treináveis de posto reduzido $\Delta W = BA$~\cite{hu2022} mantendo $W$ congelado. É altamente eficiente em memória para modelos grandes; para arquiteturas de médio porte ($\sim$23M a 86M de parâmetros) em GPU T4, optou-se pelo \textit{fine-tuning} parcial direto, sem injeção de adaptadores nas projeções de atenção. A comparação direta com LoRA não foi realizada (ver Seção~\ref{sec:conclusoes}).
+\end{itemize}
+
+\subsection{Modelos Preditivos Avaliados}
+Sobre os \textit{embeddings} padronizados (\textit{z-score} ajustado estritamente no treino), avaliam-se: (i) a \textbf{Regressão Logística Multinomial}, que modela $P(y = k \mid \mathbf{z})$ via \textit{softmax} minimizando a entropia cruzada com regularização $L_2$ controlada por $C = 1/\lambda$ (problema convexo com ótimo global único); e (ii) o \textbf{Perceptron Multicamadas (MLP)}, com camada oculta de 256 neurônios, \cd{BatchNorm1d}, ativação \cd{GELU} e \cd{Dropout} (0,3), capaz de traçar fronteiras não lineares caso as classes formem variedades curvas no espaço latente.
+
+\subsection{Métricas Multiclasse e Explicabilidade Local (LIME)}
+Como o EuroSAT possui leve desbalanceamento entre classes, adotou-se o \textbf{F1-Score Macro} como métrica primária de seleção, complementado pela acurácia global e pela área sob a curva ROC \textit{One-vs-Rest} (ROC-AUC OvR):
+\begin{equation}
+\text{F1}_{\text{Macro}} = \frac{1}{K}\sum_{k=1}^{K} \frac{2 \cdot \text{Precision}_k \cdot \text{Recall}_k}{\text{Precision}_k + \text{Recall}_k}
+\end{equation}
+Para auditoria visual das predições, utilizou-se o \textbf{LIME} (\textit{Local Interpretable Model-agnostic Explanations})~\cite{ribeiro2016}, que aproxima localmente o comportamento de um modelo caixa-preta $f$ em torno de uma imagem $x$ por um modelo linear esparso $g \in G$ definido sobre superpixels:
+\begin{equation}
+\xi(x) = \arg\min_{g \in G} \mathcal{L}(f, g, \pi_x) + \Omega(g)
+\end{equation}
+onde $\mathcal{L}$ mede a fidelidade de $g$ às perturbações geradas pelo ocultamento de superpixels, ponderadas pela proximidade $\pi_x$, e $\Omega(g)$ penaliza a complexidade, destacando os superpixels mais influentes.
+
+% ==================== 3. MATERIAIS E MÉTODOS ====================
+\section{Materiais e Métodos}
+
+\subsection{Base de Dados EuroSAT RGB e Particionamento Estratificado}
+Utilizou-se a base pública \textbf{EuroSAT}~\cite{helber2019}, carregada via \cd{torchvision.datasets.EuroSAT} em sua variante RGB (bandas visíveis R, G, B), composta por \textbf{27.000 imagens} Sentinel-2 com resolução nativa de $64\times 64$ pixels ($\sim$10 m/pixel) em \textbf{10 classes} de uso e cobertura do solo. A variante RGB é compatível com os filtros de entrada de 3 canais pré-treinados no ImageNet, sem alterar a primeira camada dos modelos.
+
+O particionamento estratificado em duas etapas (\cd{StratifiedShuffleSplit}, \cd{SEED=42}) reservou 70\% para treino (18.900 amostras) e 30\% temporários, divididos ao meio em validação (4.050) e teste (4.050). Os índices foram persistidos em \cd{eurosat_split_70_15_15.npz}, assegurando comparação pareada idêntica nos 8 experimentos. A Tabela~\ref{tab:split} detalha a distribuição por classe.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Distribuição das 27.000 imagens do EuroSAT RGB por classe e partição (70\% / 15\% / 15\%).}
+\label{tab:split}
+\begin{tabular}{cllrrrr}
+\toprule
+\textbf{ID} & \textbf{Classe (EuroSAT)} & \textbf{Descrição Semântica} & \textbf{Treino} & \textbf{Validação} & \textbf{Teste} & \textbf{Total} \\
+\midrule
+0 & \cd{AnnualCrop} & Culturas agrícolas anuais & 2.100 & 450 & 450 & 3.000 \\
+1 & \cd{Forest} & Cobertura florestal densa e contínua & 2.100 & 450 & 450 & 3.000 \\
+2 & \cd{HerbaceousVegetation} & Vegetação herbácea natural e arbustos & 2.100 & 450 & 450 & 3.000 \\
+3 & \cd{Highway} & Rodovias e infraestruturas viárias lineares & 1.750 & 375 & 375 & 2.500 \\
+4 & \cd{Industrial} & Galpões e complexos industriais & 1.750 & 375 & 375 & 2.500 \\
+5 & \cd{Pasture} & Áreas de pastagem e campos abertos & 1.400 & 300 & 300 & 2.000 \\
+6 & \cd{PermanentCrop} & Culturas permanentes (pomares, vinhedos) & 1.750 & 375 & 375 & 2.500 \\
+7 & \cd{Residential} & Zonas urbanas residenciais e loteamentos & 2.100 & 450 & 450 & 3.000 \\
+8 & \cd{River} & Cursos d'água fluviais e margens ripárias & 1.750 & 375 & 375 & 2.500 \\
+9 & \cd{SeaLake} & Corpos d'água extensos (mares, lagos) & 2.100 & 450 & 450 & 3.000 \\
+\midrule
+\multicolumn{3}{l}{\textbf{Total Geral (10 classes)}} & \textbf{18.900} & \textbf{4.050} & \textbf{4.050} & \textbf{27.000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Infraestrutura Computacional e Fluxo Experimental}
+Os experimentos foram executados no Google Colab com GPU \textbf{NVIDIA Tesla T4 (14,56 GB de VRAM)}, usando PyTorch~\cite{paszke2019} com precisão mista automática (\cd{torch.amp.autocast} em \cd{float16}) e \cd{scikit-learn}~\cite{pedregosa2011}. Para eliminar gargalos de I/O, o \textit{dataset} foi baixado no SSD local (\cd{/content/local_data}), enquanto os artefatos persistentes (\textit{splits}, \textit{embeddings} em \cd{.npz}, \textit{checkpoints} \cd{.pt}, métricas \cd{.csv} e figuras \cd{.png}) foram gravados no Google Drive. Fixou-se \cd{SEED = 42} com \cd{cudnn.deterministic = True}.
+
+\subsection{Arquitetura e Diagrama do Pipeline Experimental}
+A Figura~\ref{fig:pipeline} ilustra o fluxo adotado: ambos os \textit{backbones} passam pelas duas etapas de adaptação, e os resultados convergem para a avaliação e a análise de explicabilidade.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=8mm and 9mm,
+    box/.style={rectangle, draw=black, rounded corners=3pt, thick, align=center, font=\scriptsize, inner sep=5pt},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, color=black!75}
+]
+\node[box, fill=white, minimum width=28mm, minimum height=26mm] (dados) {
+    \textbf{1. Dados \& Split}\\[2pt]
+    EuroSAT RGB\\
+    27.000 imgs ($64\times 64$)\\
+    10 classes LULC\\[2pt]
+    \textbf{Split 70 / 15 / 15}\\
+    18.900 / 4.050 / 4.050\\
+    Transforms $224\times 224$
+};
+
+\node[box, fill=white, right=12mm of dados, yshift=15mm, minimum width=36mm] (vit) {
+    \textbf{2a. Encoder ViT-B/16}\\
+    Patches $16\times 16$ (197 tokens)\\
+    12 Blocos Self-Attention\\
+    \textbf{Embedding: 768-d}\\
+    85,8M params (108,43 s)
+};
+
+\node[box, fill=white, right=12mm of dados, yshift=-15mm, minimum width=36mm] (res) {
+    \textbf{2b. Encoder ResNet-50}\\
+    Blocos Residuais CNN\\
+    Global Avg Pooling\\
+    \textbf{Embedding: 2048-d}\\
+    23,5M params (84,68 s)
+};
+
+\node[draw=black!70, dashed, rounded corners=4pt, inner sep=3mm, fit=(vit)(res)] (bb) {};
+
+\node[box, fill=white, draw=black, right=13mm of bb.east |- vit, anchor=west, minimum width=42mm] (etapa1) {
+    \textbf{3. Etapa 1 --- Frozen}\\
+    \cd{StandardScaler} (fit treino)\\
+    \textit{LogReg:} $C \in \{0{,}01; 0{,}1; 1; 10\}$\\
+    \textit{MLP:} 256-d, BN, GELU, Drop 0,3\\
+    (4 modelos avaliados)
+};
+
+\node[box, fill=white, draw=black, right=13mm of bb.east |- res, anchor=west, minimum width=42mm] (etapa2) {
+    \textbf{4. Etapa 2 --- Fine-Tuning Parcial}\\
+    ViT: \cd{layers[-1]+ln} (8,27\%)\\
+    ResNet: \cd{layer4} (63,69\%)\\
+    AdamW (1e-4 / 1e-3) + Cosine (6 ép.)\\
+    Cabeça Nativa + Reextração LogReg
+};
+
+\node[box, fill=white, draw=black, right=9mm of etapa1.east |- dados, anchor=west, minimum width=32mm, minimum height=30mm] (eval) {
+    \textbf{5. Avaliação \& XAI}\\[2pt]
+    Acc, F1-Macro, ROC-AUC\\
+    8 Matrizes de Confusão\\
+    Tempos (treino / infer.)\\[2pt]
+    \textbf{LIME (4 amostras):}\\
+    2 acertos + 2 erros\\
+    600 amostras, 6 superpixels
+};
+
+\draw[arr] (dados.east) -- (bb.west |- dados.east);
+\draw[arr] (bb.east |- etapa1.west) -- (etapa1.west);
+\draw[arr] (bb.east |- etapa2.west) -- (etapa2.west);
+\draw[arr] (etapa1.east) -- ++(4.5mm,0) |- (eval.west);
+\draw[arr] (etapa2.east) -- ++(4.5mm,0) |- (eval.west);
+\node[font=\tiny, color=black, above=0.5mm of bb.north] {Backbones pré-treinados (ImageNet-1K)};
+\end{tikzpicture}
+}
+\caption{Diagrama do pipeline experimental implementado no notebook \cd{IA_U3.ipynb}. Os tempos nos \textit{backbones} correspondem à extração de \textit{embeddings} das 27.000 imagens.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Pré-processamento, Arquitetura dos Backbones e Parâmetros}
+Em ambos os \textit{backbones}, aplicaram-se as transformações oficiais de inferência do \cd{torchvision} (\cd{ViT_B_16_Weights.DEFAULT} e \cd{ResNet50_Weights.DEFAULT}), que resultam em recorte $224\times 224$ e normalização ImageNet (média $[0{,}485; 0{,}456; 0{,}406]$, desvio-padrão $[0{,}229; 0{,}224; 0{,}225]$). A Tabela~\ref{tab:params} sintetiza a contagem de parâmetros e os tempos de extração.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Comparativo arquitetural, parâmetros treináveis no Fine-Tuning Parcial e tempos de extração (27.000 imagens).}
+\label{tab:params}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcrllr}
+\toprule
+\textbf{Backbone} & \textbf{Dim.} & \textbf{Params.\ totais} & \textbf{Descongelados} & \textbf{Treináveis (\%)} & \textbf{Extração (Tr/Val/Te)} \\
+\midrule
+\cd{vit_b_16} & 768 & 85.806.346 & \cd{encoder.layers[-1]+ln+head} & 7.097.098 (8,27\%) & 108,43 s (74,3/16,5/17,6 s) \\
+\cd{resnet50} & 2048 & 23.528.522 & \cd{layer4 + fc} & 14.985.226 (63,69\%) & 84,68 s (58,6/13,2/12,9 s) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hiperparâmetros das Etapas 1 e 2 e Protocolo LIME}
+\begin{info}[Resumo dos Hiperparâmetros Experimentais]
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Regressão Logística:} \cd{StandardScaler} ajustado apenas no treino; busca em grade $C \in \{0{,}01; 0{,}1; 1{,}0; 10{,}0\}$ (\cd{max_iter=1000}, \cd{random_state=42}); critério F1-Macro na validação ($C$ ótimo = 0,01 na Etapa 1).
+    \item \textbf{MLP Probe:} \cd{Linear(d, 256) -> BatchNorm1d -> GELU -> Dropout(0.3) -> Linear(256, 10)}; \cd{AdamW}~\cite{loshchilov2019} (\cd{lr=1e-3}, \cd{weight_decay=1e-4}); 25 épocas; \cd{batch_size=256}.
+    \item \textbf{Fine-Tuning Parcial:} \cd{AdamW} (\cd{lr_backbone=1e-4}, \cd{lr_head=1e-3}, \cd{weight_decay=1e-4}); \cd{CosineAnnealingLR(T_max=6)} por 6 épocas; \cd{batch_size=64} (treino) e 128 (validação/teste); AMP FP16; seleção pelo melhor F1-Macro em validação e reextração de \textit{embeddings} para a Regressão Logística.
+    \item \textbf{LIME (XAI):} \cd{LimeImageExplainer(random_state=42)} sobre \cd{vit_b_16_partial_ft_native} em 4 amostras do teste (2 acertos distintos e 2 erros de maior confiança); \cd{num_samples=600}, \cd{hide_color=0}, \cd{num_features=6}.
+\end{itemize}
+\end{info}
+
+% ==================== 4. RESULTADOS ====================
+\section{Resultados Experimentais}
+
+\subsection{Desempenho Global Consolidado}
+A Tabela~\ref{tab:results} consolida as 8 configurações sobre as 4.050 amostras de teste, ordenadas pelo \textbf{F1-Score Macro}; a Figura~\ref{fig:bar_acc} compara visualmente acurácia e F1-Macro.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Resultados consolidados das 8 configurações no conjunto de teste ($n = 4.050$). Em negrito, o melhor valor de cada métrica (a coluna de tempo não é destacada: ver nota *). \textit{Frozen} = \textit{backbone} congelado; \textit{partial\_ft} = \textit{fine-tuning} parcial; \textit{native} = cabeça linear nativa.}
+\label{tab:results}
+\begin{tabular}{lcrrrrrr}
+\toprule
+\textbf{Modelo (ID)} & \textbf{$C$} & \textbf{Val F1} & \textbf{Acc.\ Teste} & \textbf{F1 Teste} & \textbf{ROC-AUC} & \textbf{Erros} & \textbf{Treino (s)*} \\
+\midrule
+\cd{vit_b_16_partial_ft_logreg}  & --- & 0,9709 & \textbf{0,9768} & \textbf{0,9759} & 0,99951 & \textbf{94} & 2,04 \\
+\cd{vit_b_16_partial_ft_native}  & --- & 0,9729 & 0,9763 & 0,9753 & 0,99956 & 96 & 525,97 \\
+\cd{resnet50_partial_ft_native}  & --- & \textbf{0,9743} & 0,9763 & 0,9753 & \textbf{0,99959} & 96 & 356,72 \\
+\cd{resnet50_partial_ft_logreg}  & --- & 0,9722 & 0,9763 & 0,9753 & 0,99947 & 96 & 4,16 \\
+\midrule
+\cd{vit_b_16_frozen_logreg}      & 0,01 & 0,9620 & 0,9689 & 0,9675 & 0,99915 & 126 & 14,79 \\
+\cd{vit_b_16_frozen_mlp}         & --- & 0,9672 & 0,9689 & 0,9674 & 0,99895 & 126 & 9,99 \\
+\cd{resnet50_frozen_logreg}      & 0,01 & 0,9581 & 0,9654 & 0,9640 & 0,99881 & 140 & 25,18 \\
+\cd{resnet50_frozen_mlp}         & --- & 0,9600 & 0,9602 & 0,9586 & 0,99877 & 161 & 10,59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{alerta}[*Nota metodológica sobre os tempos de treino e inferência]
+Para as sondas (\cd{logreg} e \cd{mlp}), os tempos da Tabela~\ref{tab:results} referem-se apenas ao ajuste sobre \textit{embeddings} pré-extraídos. O custo ponta a ponta inclui a extração prévia (108,43 s no ViT-B/16; 84,68 s na ResNet-50) ou o \textit{fine-tuning} prévio (525,97 s no ViT-B/16; 356,72 s na ResNet-50). Na inferência sobre as 4.050 amostras de teste, as sondas levam 0,018--0,175 s, contra 15,89 s (ViT) e 12,08 s (ResNet) nas cabeças nativas.
+\end{alerta}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/comparison_bar_acc_f1.png}
+\caption{Acurácia e F1-Score Macro no conjunto de teste (4.050 imagens) para as 8 configurações. \textbf{Atenção:} o eixo vertical está truncado em 0,94--1,00, o que amplifica visualmente diferenças de menos de 2 p.p.}
+\label{fig:bar_acc}
+\end{figure}
+
+\subsection{Análise das Curvas ROC Multiclasse}
+Todas as configurações atingiram ROC-AUC OvR macro $\ge 0{,}9987$ (Tabela~\ref{tab:results}). A Figura~\ref{fig:roc} mostra, em (a), o \textit{zoom} das curvas ROC macro ($\text{FPR} \le 0{,}15$) de quatro configurações representativas e, em (b), as curvas por classe do melhor modelo (\cd{vit_b_16_partial_ft_logreg}), com AUC = 1,0000 em \cd{Forest} e \cd{SeaLake} e 0,9987 em \cd{AnnualCrop} e \cd{PermanentCrop}. Com AUCs tão próximas do teto, a ROC discrimina pouco entre as configurações; as diferenças práticas aparecem melhor nas matrizes de confusão e no F1 por classe.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{figures/roc_macro_comparison.png}
+    \caption{ROC macro-média (\textit{zoom}, $\text{FPR} \le 0{,}15$).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+    \includegraphics[width=\textwidth]{figures/roc_per_class_vit_b_16_partial_ft_logreg.png}
+    \caption{ROC OvR por classe, \cd{vit_b_16_partial_ft_logreg} (\textit{zoom}).}
+\end{subfigure}
+\caption{Curvas ROC. Ambos os painéis têm eixos ampliados. Os valores de AUC na legenda de (a) podem diferir na quarta casa decimal dos da Tabela~\ref{tab:results}, conforme o método de agregação da curva macro.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Desempenho por Classe e Matrizes de Confusão}
+A Tabela~\ref{tab:perclass} apresenta o F1-Score por classe antes e depois do \textit{fine-tuning} parcial, com os maiores ganhos em \cd{River} (+0,0389 na ResNet-50; +0,0214 no ViT) e \cd{Highway} (+0,0252 na ResNet-50; +0,0204 no ViT). Mesmo após a adaptação, as classes mais difíceis no ViT seguem sendo \cd{PermanentCrop} (0,9519) e \cd{Pasture} (0,9587). A Figura~\ref{fig:cms} compara as matrizes de confusão correspondentes.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{F1-Score por classe no teste antes e depois do \textit{fine-tuning} parcial. ``Congel.'' = \textit{backbone} congelado + Regressão Logística; ``FT'' = melhor configuração adaptada de cada \textit{backbone} (ViT: reextração + LogReg; ResNet: cabeça nativa).}
+\label{tab:perclass}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{\textbf{ViT-B/16}} & \multicolumn{3}{c}{\textbf{ResNet-50}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Classe (suporte)} & \textbf{Congel.} & \textbf{FT} & \textbf{$\Delta$} & \textbf{Congel.} & \textbf{FT} & \textbf{$\Delta$} \\
+\midrule
+\cd{AnnualCrop} (450) & 0,9612 & 0,9644 & +0,0032 & 0,9588 & 0,9580 & $-$0,0008 \\
+\cd{Forest} (450) & 0,9845 & 0,9922 & +0,0077 & 0,9845 & 0,9912 & +0,0067 \\
+\cd{HerbaceousVegetation} (450) & 0,9613 & 0,9679 & +0,0066 & 0,9601 & 0,9680 & +0,0079 \\
+\cd{Highway} (375) & 0,9568 & 0,9772 & \textbf{+0,0204} & 0,9481 & 0,9733 & \textbf{+0,0252} \\
+\cd{Industrial} (375) & 0,9854 & 0,9880 & +0,0026 & 0,9814 & 0,9867 & +0,0053 \\
+\cd{Pasture} (300) & 0,9502 & 0,9587 & +0,0085 & 0,9486 & 0,9517 & +0,0031 \\
+\cd{PermanentCrop} (375) & 0,9420 & 0,9519 & +0,0099 & 0,9440 & 0,9583 & +0,0143 \\
+\cd{Residential} (450) & 0,9911 & 0,9944 & +0,0033 & 0,9889 & 0,9945 & +0,0056 \\
+\cd{River} (375) & 0,9491 & 0,9705 & \textbf{+0,0214} & 0,9369 & 0,9744 & \textbf{+0,0389} \\
+\cd{SeaLake} (450) & 0,9934 & 0,9933 & $-$0,0001 & 0,9888 & 0,9967 & +0,0079 \\
+\midrule
+\textbf{Macro-média} (4.050) & 0,9675 & \textbf{0,9759} & +0,0084 & 0,9640 & 0,9753 & +0,0113 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[t]{0.47\textwidth}
+    \includegraphics[width=\textwidth]{figures/cm_vit_b_16_frozen_logreg.png}
+    \caption{ViT-B/16 congelado + LogReg (126 erros).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.47\textwidth}
+    \includegraphics[width=\textwidth]{figures/cm_vit_b_16_partial_ft_logreg.png}
+    \caption{ViT-B/16 pós-FT + LogReg (94 erros).}
+\end{subfigure}\\[3mm]
+\begin{subfigure}[t]{0.47\textwidth}
+    \includegraphics[width=\textwidth]{figures/cm_resnet50_frozen_logreg.png}
+    \caption{ResNet-50 congelada + LogReg (140 erros).}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.47\textwidth}
+    \includegraphics[width=\textwidth]{figures/cm_resnet50_partial_ft_native.png}
+    \caption{ResNet-50 pós-FT, cabeça nativa (96 erros).}
+\end{subfigure}
+\caption{Matrizes de confusão no conjunto de teste ($n = 4.050$), antes (esquerda) e depois (direita) do \textit{fine-tuning} parcial.}
+\label{fig:cms}
+\end{figure}
+
+\subsection{Explicabilidade Visual com LIME}
+A Figura~\ref{fig:lime} apresenta explicações locais via \cd{LIME} para o modelo \cd{vit_b_16_partial_ft_native} em quatro amostras do teste. No acerto de \cd{Forest} (100,0\%), os superpixels positivos recaem sobre regiões de dossel contínuo. No acerto de \cd{River} (100,0\%), porém, os superpixels destacados concentram-se nas margens vegetadas e no terreno adjacente, e não sobre a lâmina d'água, o que sugere que o modelo também se apoia no contexto ribeirinho. Nos erros, o modelo confunde um recorte de \cd{Industrial} com \cd{Residential} (100,0\%), com realce sobre blocos edificados de porte médio, e um recorte de \cd{PermanentCrop} com \cd{HerbaceousVegetation} (99,9\%), em uma cena de textura marrom-avermelhada homogênea, na qual o realce se distribui por regiões sem estrutura de pomar ou vinhedo aparente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/lime_4_examples_vit_ft.png}
+\caption{Explicabilidade local via \cd{LIME} (600 perturbações, 6 superpixels positivos) para \cd{vit_b_16_partial_ft_native}: dois acertos (\cd{River}, \cd{Forest}) e dois erros de alta confiança.}
+\label{fig:lime}
+\end{figure}
+
+% ==================== 5. DISCUSSÃO CRÍTICA ====================
+\section{Discussão Crítica e Limitações}
+
+\subsection{ViT-B/16 vs.\ ResNet-50: Viés Indutivo e Fração Adaptada}
+No regime congelado (Etapa 1), o \cd{ViT-B/16} superou a \cd{ResNet-50} (+0,35 p.p.\ na Regressão Logística e +0,86 p.p.\ no MLP) com um vetor $2{,}67\times$ menor (768 vs.\ 2048 dimensões). Isso é consistente com a hipótese de que a autoatenção global preserva melhor o contexto espacial distribuído de cenas orbitais~\cite{dosovitskiy2021}, embora a diferença seja pequena (14 amostras na sonda linear) e a comparação não isole o viés indutivo da arquitetura (ver limitações). Após o \textit{fine-tuning} parcial, ambos convergiram ($\sim$97,63\%--97,68\%), mas a ResNet-50 atualizou \textbf{63,69\%} dos parâmetros (14,99M), contra apenas \textbf{8,27\%} no ViT-B/16 (7,10M), treinando 32\% mais rápido e inferindo 24\% mais rápido.
+
+\subsection{Sonda Linear vs.\ MLP sobre Embeddings Congelados}
+O MLP não superou a Regressão Logística na Etapa 1 (empatou no ViT em 96,89\% e perdeu na ResNet-50: 96,02\% vs.\ 96,54\%), apesar de obter F1 de validação maior. Isso indica alta separabilidade linear dos \textit{embeddings} e um leve sobreajuste da camada densa ($2048\times 256$ pesos) frente à regularização $L_2$ forte ($C = 0{,}01$) da Regressão Logística.
+
+\subsection{Isolamento do Ganho: Representação vs.\ Classificador}
+\begin{conceito}[Por que o Fine-Tuning Parcial funcionou?]
+O classificador (Regressão Logística) é o mesmo antes e depois do ajuste; apenas os \textit{embeddings} mudam. Assim, a melhora de 96,89\% para \textbf{97,68\%} no ViT-B/16 e de 96,54\% para \textbf{97,63\%} na ResNet-50 é atribuível à \textbf{representação}, e não à cabeça. Corrobora isso o fato de a sonda sobre os \textit{embeddings} reextraídos igualar a cabeça nativa (no ViT, 94 vs.\ 96 erros), com ajuste \textbf{7,2$\times$} mais rápido no ViT (14,79 s $\to$ 2,04 s) e \textbf{6,1$\times$} na ResNet (25,18 s $\to$ 4,16 s). Esses resultados indicam que o \textit{fine-tuning} reorganizou o espaço latente, tornando as 10 classes mais compactas e linearmente separáveis.
+\end{conceito}
+
+\subsection{Análise Crítica de Erros, LIME e Limitações}
+O \textit{fine-tuning} reduziu as confusões entre \cd{Highway} e \cd{River} (17$\to$10 erros cruzados no ViT, $-$41\%; 20$\to$10 na ResNet, $-$50\%), mas persistiram confusões agrícolas entre \cd{AnnualCrop}, \cd{PermanentCrop} e \cd{HerbaceousVegetation}.
+
+\begin{alerta}[Overconfidence no LIME e Limitações Metodológicas]
+Nos dois erros inspecionados (Figura~\ref{fig:lime}), o modelo atribuiu probabilidades de 99,9\%--100,0\% à classe errada, o que sugere excesso de confiança (\textit{overconfidence})~\cite{guo2017}. Duas amostras, porém, não permitem concluir sobre a calibração global: o ECE não foi calculado. Além disso, destacam-se as limitações: (i) restrição às 3 bandas RGB, sem canais infravermelhos (NIR/SWIR); (ii) \textit{upscaling} $64\times 64 \to 224\times 224$ sem ganho real de resolução; (iii) ausência de \textit{data augmentation} rotacional; (iv) avaliação em \textit{split} único (\cd{SEED=42}), sem validação cruzada \textit{k-fold} nem teste de significância: com $n = 4.050$, o intervalo de confiança de 95\% da acurácia é da ordem de $\pm 0{,}5$ p.p., e diferenças de poucas amostras (por exemplo, 94 vs.\ 96 erros) não permitem afirmar superioridade sem um teste pareado (como McNemar); (v) os pesos pré-treinados de ViT e ResNet podem diferir em receita de pré-treino, de modo que a comparação entre arquiteturas não isola o efeito do viés indutivo.
+\end{alerta}
+
+% ==================== 6. CONCLUSÕES ====================
+\section{Conclusões e Trabalhos Futuros}
+\label{sec:conclusoes}
+Os experimentos permitem responder às quatro questões de pesquisa: (\textbf{QP1}) o \cd{ViT-B/16} congelado (768-d) transferiu ligeiramente melhor que a \cd{ResNet-50} (2048-d), com +0,35 p.p.\ na sonda linear; (\textbf{QP2}) a sonda linear igualou ou superou o MLP sobre \textit{embeddings} congelados; (\textbf{QP3}) o \textit{fine-tuning} parcial reduziu os erros em 25,4\% (ViT) e 31,4\% (ResNet), com o ganho atribuível à reorganização do espaço latente, pois o classificador é mantido; e (\textbf{QP4}) o LIME mostrou regiões coerentes nos acertos analisados e indícios de \textit{overconfidence} em confusões urbanas e agrícolas, a confirmar com métricas de calibração.
+
+\begin{achado}[Recomendações Práticas de Engenharia]
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+    \item \textbf{Orçamento computacional mínimo:} \cd{ViT-B/16} congelado + Regressão Logística (96,89\% em $\sim$2 min totais na T4, somando extração e ajuste da sonda).
+    \item \textbf{Menor latência em produção:} \cd{ResNet-50} com \textit{fine-tuning} parcial de \cd{layer4} (97,63\%, treino 32\% mais rápido e inferência 24\% mais rápida que o ViT).
+    \item \textbf{Máxima acurácia e separabilidade linear:} \cd{ViT-B/16} com \textit{fine-tuning} parcial + Regressão Logística sobre \textit{embeddings} reextraídos (97,68\%, F1-Macro 0,9759). A vantagem de 2 erros sobre as demais configurações adaptadas não é conclusiva.
+\end{enumerate}
+\end{achado}
+
+Como trabalhos futuros, propõe-se: (1) incorporar as 13 bandas multiespectrais do Sentinel-2; (2) aplicar \textit{data augmentation} invariante a rotações; (3) comparar diretamente o \textit{fine-tuning} parcial com LoRA; (4) aplicar calibração pós-hoc (\textit{Temperature Scaling}/ECE), validação cruzada \textit{k-fold} e testes pareados de significância; e (5) combinar o LIME com \textit{Attention Rollout} e Grad-CAM.
+
+% ==================== 7. REFERÊNCIAS ====================
+\begin{thebibliography}{99}
+\small
+\bibitem{dosovitskiy2021} DOSOVITSKIY, A. et al. An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. In: \textit{ICLR}, 2021.
+\bibitem{guo2017} GUO, C. et al. On Calibration of Modern Neural Networks. In: \textit{ICML}, PMLR, v. 70, p. 1321--1330, 2017.
+\bibitem{he2016} HE, K. et al. Deep Residual Learning for Image Recognition. In: \textit{IEEE CVPR}, p. 770--778, 2016.
+\bibitem{helber2019} HELBER, P. et al. EuroSAT: A Novel Dataset and Deep Learning Benchmark for Land Use and Land Cover Classification. \textit{IEEE JSTARS}, v. 12, n. 7, p. 2217--2226, 2019.
+\bibitem{hu2022} HU, E. J. et al. LoRA: Low-Rank Adaptation of Large Language Models. In: \textit{ICLR}, 2022.
+\bibitem{kornblith2019} KORNBLITH, S.; SHLENS, J.; LE, Q. V. Do Better ImageNet Models Transfer Better? In: \textit{IEEE/CVF CVPR}, p. 2661--2671, 2019.
+\bibitem{loshchilov2017} LOSHCHILOV, I.; HUTTER, F. SGDR: Stochastic Gradient Descent with Warm Restarts. In: \textit{ICLR}, 2017.
+\bibitem{loshchilov2019} LOSHCHILOV, I.; HUTTER, F. Decoupled Weight Decay Regularization. In: \textit{ICLR}, 2019.
+\bibitem{paszke2019} PASZKE, A. et al. PyTorch: An Imperative Style, High-Performance Deep Learning Library. In: \textit{NeurIPS}, v. 32, p. 8024--8035, 2019.
+\bibitem{pedregosa2011} PEDREGOSA, F. et al. Scikit-learn: Machine Learning in Python. \textit{JMLR}, v. 12, p. 2825--2830, 2011.
+\bibitem{ribeiro2016} RIBEIRO, M. T.; SINGH, S.; GUESTRIN, C. ``Why Should I Trust You?'': Explaining the Predictions of Any Classifier. In: \textit{ACM SIGKDD}, p. 1135--1144, 2016.
+\bibitem{vaswani2017} VASWANI, A. et al. Attention Is All You Need. In: \textit{NeurIPS}, v. 30, p. 5998--6008, 2017.
+\end{thebibliography}
+
+\end{document}
