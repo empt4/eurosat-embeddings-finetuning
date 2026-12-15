@@ -8,8 +8,8 @@ Projeto da **Terceira Unidade** da disciplina de **Inteligência Artificial** (U
 
 | Integrante | Matrícula | Principais Contribuições |
 | :--- | :--- | :--- |
-| **Eduardo Murilo Pinto Taborda** | `20220057376` | Preparação dos dados, split estratificado, extração de embeddings e Etapa 1 |
-| **Jorge Marinheiro da Silva Filho** | `20240026831` | Implementação do fine-tuning parcial (Etapa 2), checkpoints e reextração |
+| **Jorge Marinheiro da Silva Filho** | `20240026831` | Desenvolvimento inicial do notebook (Colab), preparação dos dados, split estratificado, extração de embeddings e Etapa 1 |
+| **Eduardo Murilo Pinto Taborda** | `20220057376` | Fine-tuning parcial (Etapa 2), checkpoints, reextração e organização do repositório |
 | **Jose Renato de Araujo Ribeiro** | `20260073409` | Consolidação de métricas, curvas ROC, explicabilidade LIME e matrizes de confusão |
 | **Pedro Batista de Oliveira Silva** | `20260073300` | Redação e revisão do relatório técnico, diagramas e apresentação em vídeo |
 
@@ -17,6 +17,7 @@ Projeto da **Terceira Unidade** da disciplina de **Inteligência Artificial** (U
 
 ## Links da Entrega
 
+- **Repositório GitHub:** `https://github.com/empt4/eurosat-embeddings-finetuning`
 - **Relatório Técnico (PDF):** [`report/relatorio_eurosat_tema1.pdf`](report/relatorio_eurosat_tema1.pdf)
 - **Notebook Experimental (Colab):** [`notebooks/IA_U3.ipynb`](notebooks/IA_U3.ipynb)
 - **Apresentação em Vídeo (4–5 min):** `[PREENCHER LINK DO YOUTUBE NÃO LISTADO / GOOGLE DRIVE]`
@@ -33,23 +34,23 @@ O estudo investiga representações vetoriais (*embeddings*) extraídas de duas 
 
 ### Resultados Consolidados no Conjunto de Teste ($n = 4.050$)
 
-| Modelo | Backbone | Adaptação | Classificador | Test Acc | Test F1-Macro | ROC-AUC OvR |
-| :--- | :--- | :--- | :--- | :---: | :---: | :---: |
-| `vit_b_16_partial_ft_logreg` | ViT-B/16 | `partial_ft` | `logreg` | **0,9768** | **0,9759** | 0,99951 |
-| `vit_b_16_partial_ft_native` | ViT-B/16 | `partial_ft` | `native_head` | 0,9763 | 0,9753 | 0,99956 |
-| `resnet50_partial_ft_native` | ResNet-50 | `partial_ft` | `native_head` | 0,9763 | 0,9753 | **0,99959** |
-| `resnet50_partial_ft_logreg` | ResNet-50 | `partial_ft` | `logreg` | 0,9763 | 0,9753 | 0,99947 |
-| `vit_b_16_frozen_logreg` | ViT-B/16 | `frozen` | `logreg` | 0,9689 | 0,9675 | 0,99915 |
-| `vit_b_16_frozen_mlp` | ViT-B/16 | `frozen` | `mlp` | 0,9689 | 0,9674 | 0,99895 |
-| `resnet50_frozen_logreg` | ResNet-50 | `frozen` | `logreg` | 0,9654 | 0,9640 | 0,99881 |
-| `resnet50_frozen_mlp` | ResNet-50 | `frozen` | `mlp` | 0,9602 | 0,9586 | 0,99877 |
+| Modelo | Backbone | Adaptação | Classificador | Test Acc | Test F1-Macro | ROC-AUC OvR | Erros (/4050) |
+| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
+| `vit_b_16_partial_ft_logreg` | ViT-B/16 | `partial_ft` | `logreg` | **0,9768** | **0,9759** | 0,99951 | **94** |
+| `vit_b_16_partial_ft_native` | ViT-B/16 | `partial_ft` | `native_head` | 0,9763 | 0,9753 | 0,99956 | 96 |
+| `resnet50_partial_ft_native` | ResNet-50 | `partial_ft` | `native_head` | 0,9763 | 0,9753 | **0,99959** | 96 |
+| `resnet50_partial_ft_logreg` | ResNet-50 | `partial_ft` | `logreg` | 0,9763 | 0,9753 | 0,99947 | 96 |
+| `vit_b_16_frozen_logreg` | ViT-B/16 | `frozen` | `logreg` | 0,9689 | 0,9675 | 0,99915 | 126 |
+| `vit_b_16_frozen_mlp` | ViT-B/16 | `frozen` | `mlp` | 0,9689 | 0,9674 | 0,99895 | 126 |
+| `resnet50_frozen_logreg` | ResNet-50 | `frozen` | `logreg` | 0,9654 | 0,9640 | 0,99881 | 140 |
+| `resnet50_frozen_mlp` | ResNet-50 | `frozen` | `mlp` | 0,9602 | 0,9586 | 0,99877 | 161 |
 
 ---
 
 ## Estrutura do Repositório
 
 ```text
-relatorio_eurosat_tema1/
+eurosat-embeddings-finetuning/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt

@@ -49,12 +49,12 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 % Dados dos integrantes: preencher UMA vez aqui (capa e tabela de contribuições usam estas macros).
-\newcommand{\nomeA}{Eduardo Murilo Pinto Taborda}
-\newcommand{\nomeB}{Jorge Marinheiro da Silva Filho}
+\newcommand{\nomeA}{Jorge Marinheiro da Silva Filho}
+\newcommand{\nomeB}{Eduardo Murilo Pinto Taborda}
 \newcommand{\nomeC}{Jose Renato de Araujo Ribeiro}
 \newcommand{\nomeD}{Pedro Batista de Oliveira Silva}
-\newcommand{\matA}{20220057376}
-\newcommand{\matB}{20240026831}
+\newcommand{\matA}{20240026831}
+\newcommand{\matB}{20220057376}
 \newcommand{\matC}{20260073409}
 \newcommand{\matD}{20260073300}
 
@@ -101,7 +101,7 @@
 \vspace{1.0cm}
 
 \begin{info}[Links Obrigatórios de Submissão (SIGAA)]
-\textbf{Repositório de Código / Notebook Colab:} \placeholder{[PREENCHER LINK DO GITHUB / GOOGLE COLAB]}\\[0.3em]
+\textbf{Repositório de Código / Notebook Colab:} \url{https://github.com/empt4/eurosat-embeddings-finetuning}\\[0.3em]
 \textbf{Apresentação em Vídeo (4 a 5 min --- acesso público/não listado):} \placeholder{[PREENCHER LINK DO YOUTUBE NÃO LISTADO / GOOGLE DRIVE]}
 \end{info}
 
@@ -121,7 +121,7 @@ Na Etapa 1 (\textit{backbones} congelados), o \cd{ViT-B/16} com Regressão Logí
 \newpage
 
 % ==================== SUMÁRIO, CONTRIBUIÇÕES E DECLARAÇÃO ====================
-\tableofcontents
+{\setlength{\parskip}{0.15em}\tableofcontents}
 
 \vspace{1.2em}
 \section*{Contribuição dos Integrantes do Grupo}
@@ -130,8 +130,8 @@ Na Etapa 1 (\textit{backbones} congelados), o \cd{ViT-B/16} com Regressão Logí
 \toprule
 \textbf{Integrante} & \textbf{Matrícula} & \textbf{Principais Contribuições Técnicas e Documentais} \\
 \midrule
-\nomeA & \matA & Preparação dos dados, \textit{split} estratificado, \textit{embeddings} e Etapa 1 \\
-\nomeB & \matB & \textit{Fine-tuning} parcial (Etapa 2), \textit{checkpoints} e reextração \\
+\nomeA & \matA & Desenvolvimento inicial do notebook (Colab), preparação dos dados, \textit{split} estratificado, \textit{embeddings} e Etapa 1 \\
+\nomeB & \matB & \textit{Fine-tuning} parcial (Etapa 2), \textit{checkpoints}, reextração e organização do repositório \\
 \nomeC & \matC & Consolidação de métricas, curvas ROC, LIME e matrizes de confusão \\
 \nomeD & \matD & Redação e revisão do relatório técnico, diagramas e vídeo \\
 \bottomrule
@@ -519,6 +519,7 @@ Como trabalhos futuros, propõe-se: (1) incorporar as 13 bandas multiespectrais 
 
 % ==================== 7. REFERÊNCIAS ====================
 \begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Referências}
 \small
 \bibitem{dosovitskiy2021} DOSOVITSKIY, A. et al. An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale. In: \textit{ICLR}, 2021.
 \bibitem{guo2017} GUO, C. et al. On Calibration of Modern Neural Networks. In: \textit{ICML}, PMLR, v. 70, p. 1321--1330, 2017.
