@@ -18,8 +18,8 @@ Projeto da **Terceira Unidade** da disciplina de **Inteligência Artificial** (U
 ## Links da Entrega
 
 - **Repositório GitHub:** `https://github.com/empt4/eurosat-embeddings-finetuning`
-- **Relatório Técnico (PDF):** [`report/relatorio_eurosat_tema1.pdf`](report/relatorio_eurosat_tema1.pdf)
-- **Notebook Experimental (Colab):** [`notebooks/IA_U3.ipynb`](notebooks/IA_U3.ipynb)
+- **Relatório Técnico (PDF):** [`relatorio_eurosat-embeddings-finetuning.pdf`](relatorio_eurosat-embeddings-finetuning.pdf)
+- **Notebook Experimental (Colab):** [`notebooks/IA_U3.ipynb`](notebooks/IA_U3.ipynb) ([Abrir no Google Colab](https://colab.research.google.com/drive/1QthLfljQOp6oLFmwRjjlWzX1d4_N_FYv?usp=sharing))
 - **Apresentação em Vídeo (4–5 min):** `[PREENCHER LINK DO YOUTUBE NÃO LISTADO / GOOGLE DRIVE]`
 
 ---
@@ -54,20 +54,19 @@ eurosat-embeddings-finetuning/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
+├── relatorio_eurosat-embeddings-finetuning.tex # Código-fonte LaTeX do relatório técnico
+├── relatorio_eurosat-embeddings-finetuning.pdf # PDF compilado (15 páginas)
+├── figures/                                  # 12 figuras PNG (matrizes de confusão, ROC, LIME)
 ├── notebooks/
-│   └── IA_U3.ipynb                         # Notebook completo executado no Google Colab (GPU T4)
-├── results/
-│   ├── metrics/
-│   │   ├── final_comparison_all_models.csv # Tabela consolidada (Etapa 1 + Etapa 2)
-│   │   ├── stage1_frozen_probes.csv        # Resultados dos backbones congelados
-│   │   └── stage2_finetuning_results.csv   # Resultados do fine-tuning parcial
-│   └── splits/
-│       ├── class_names.json                # Nomes das 10 classes do EuroSAT
-│       └── eurosat_split_70_15_15.npz      # Índices estratificados (SEED=42)
-└── report/
-    ├── relatorio_eurosat_tema1.tex         # Código-fonte LaTeX do relatório técnico
-    ├── relatorio_eurosat_tema1.pdf         # PDF compilado (15 páginas)
-    └── figures/                            # 12 figuras PNG (matrizes de confusão, ROC, LIME)
+│   └── IA_U3.ipynb                           # Notebook completo executado no Google Colab (GPU T4)
+└── results/
+    ├── metrics/
+    │   ├── final_comparison_all_models.csv   # Tabela consolidada (Etapa 1 + Etapa 2)
+    │   ├── stage1_frozen_probes.csv          # Resultados dos backbones congelados
+    │   └── stage2_finetuning_results.csv     # Resultados do fine-tuning parcial
+    └── splits/
+        ├── class_names.json                  # Nomes das 10 classes do EuroSAT
+        └── eurosat_split_70_15_15.npz        # Índices estratificados (SEED=42)
 ```
 
 > **Nota sobre arquivos pesados:** Checkpoints (`.pt`, até 343 MB) e matrizes de *embeddings* (`.npz`, ~80 MB) são ignorados via `.gitignore` para manter o repositório leve. Todos podem ser regenerados executando [`notebooks/IA_U3.ipynb`](notebooks/IA_U3.ipynb).
@@ -77,7 +76,7 @@ eurosat-embeddings-finetuning/
 ## Como Reproduzir
 
 ### 1. Executar os Experimentos no Google Colab
-1. Abra [`notebooks/IA_U3.ipynb`](notebooks/IA_U3.ipynb) no **Google Colab**.
+1. Abra [`notebooks/IA_U3.ipynb`](notebooks/IA_U3.ipynb) no [**Google Colab**](https://colab.research.google.com/drive/1QthLfljQOp6oLFmwRjjlWzX1d4_N_FYv?usp=sharing).
 2. Ative a aceleração por hardware: **Ambiente de execução → Alterar tipo de ambiente de execução → GPU T4**.
 3. Execute as células em ordem (o bloco `#Reexecução:` deve ser ignorado em uma execução contínua; foi usado apenas para retomar uma sessão após desconexão).
 4. Para execução local em ambiente Python, instale as dependências com:
@@ -86,10 +85,9 @@ eurosat-embeddings-finetuning/
    ```
 
 ### 2. Compilar o Relatório LaTeX
-- **No Overleaf:** compacte o conteúdo da pasta `report/` (incluindo `relatorio_eurosat_tema1.tex` e `figures/`) e faça upload como novo projeto.
-- **Localmente (`pdflatex`):**
-  ```bash
-  cd report
-  pdflatex relatorio_eurosat_tema1.tex
-  pdflatex relatorio_eurosat_tema1.tex
+- **No Overleaf:** compacte `relatorio_eurosat-embeddings-finetuning.tex` e a pasta `figures/` (mantendo a estrutura) e faça upload como novo projeto.
+- **Localmente (`pdflatex` na raiz do repositório):**
+  ```powershell
+  pdflatex -interaction=nonstopmode -halt-on-error relatorio_eurosat-embeddings-finetuning.tex
+  pdflatex -interaction=nonstopmode -halt-on-error relatorio_eurosat-embeddings-finetuning.tex
   ```

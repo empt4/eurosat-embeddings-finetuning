@@ -24,6 +24,7 @@ venv/
 env/
 
 # Datasets and heavy model artifacts (reproducible via Colab notebook)
+eurosat_tema1_ia/
 local_data/
 EuroSAT/
 checkpoints/
