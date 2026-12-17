@@ -20,7 +20,7 @@ Projeto da **Terceira Unidade** da disciplina de **Inteligência Artificial** (U
 - **Repositório GitHub:** `https://github.com/empt4/eurosat-embeddings-finetuning`
 - **Relatório Técnico (PDF):** [`relatorio_eurosat-embeddings-finetuning.pdf`](relatorio_eurosat-embeddings-finetuning.pdf)
 - **Notebook Experimental (Colab):** [`notebooks/IA_U3.ipynb`](notebooks/IA_U3.ipynb) ([Abrir no Google Colab](https://colab.research.google.com/drive/1QthLfljQOp6oLFmwRjjlWzX1d4_N_FYv?usp=sharing))
-- **Apresentação em Vídeo (4–5 min):** `[PREENCHER LINK DO YOUTUBE NÃO LISTADO / GOOGLE DRIVE]`
+- **Apresentação em Vídeo:** [Google Drive](https://drive.google.com/file/d/1W5ryx37YU9KYZcc0KwLYudeRQXxIaog8/view?usp=sharing)
 
 ---
 
